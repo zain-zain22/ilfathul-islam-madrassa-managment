@@ -261,9 +261,11 @@ function mrk(){
   const y=(sel.from||'2026-01-01').slice(0,4);
   if(!c){$('#pg').innerHTML='<p class="warn">ക്ലാസ് തിരഞ്ഞെടുക്കുക.</p>';return}
   const clsObj=cls(c)||{name:c,sess:''};
+  const ex=(db.exams&&db.exams[c])||{}, eh=ex.half||{}, ea=ex.ann||{};
+  const fd=d=>d?d.split('-').reverse().join('-'):'........';
   const st=db.students.filter(s=>clsOn(s,sel.from||'2026-06-01')==c).sort((a,b)=>(a.no||0)-(b.no||0));
-  const list=(clsObj.subs&&clsObj.subs.length)?clsObj.subs:SUBJECTS;
-  const subs=list.filter(x=>x!==PRAC_NAME), hasPrac=list.includes(PRAC_NAME);
+  const list=(clsObj.subs&&clsObj.subs.length)?clsObj.subs:DEF_SUBS;
+  const subs=list.filter(x=>x!==PRAC_NAME).slice(0,5).sort((a,b)=>(a===HIFZ_NAME)-(b===HIFZ_NAME)), hs=subs.filter(x=>x!==HIFZ_NAME), hasPrac=list.includes(PRAC_NAME);
   const getM=(sid,sub,k)=>{
     const m=(db.marks&&db.marks[c]&&db.marks[c][sid]&&db.marks[c][sid][sub])||{};
     return m[k]??'';
@@ -276,6 +278,7 @@ function mrk(){
   const rows=st.map((s,i)=>{
     let grand=0,maxTot=0;
     const sid=s.id||s.no;
+    const hv=hs.map(x=>getM(sid,x,'half')), hAny=hv.some(x=>x!==''), halfCells=hs.length?hv.map(x=>`<td>${x}</td>`).join('')+`<td><b>${hAny?+hv.reduce((a,x)=>a+(Number(x)||0),0).toFixed(1):''}</b></td>`:'';
     const pracCells=!hasPrac?'':(()=>{
       const v=PRAC.map((_,k)=>getM(sid,PRAC_NAME,'p'+k));
       const any=v.some(x=>x!=='');
@@ -284,6 +287,7 @@ function mrk(){
       return v.map(x=>`<td>${x}</td>`).join('')+`<td><b>${tot}</b></td><td>${any?gradeOf(tot):''}</td>`;
     })();
     const subCells=subs.map(sub=>{
+      if(sub===HIFZ_NAME){const m=getM(sid,sub,'ann'),has=m!=='';if(has){grand+=Number(m)||0;maxTot+=100;}return`<td>${m}</td><td>${has?gradeOf(Number(m)||0):''}</td>`}
       const rA=getM(sid,sub,'ann'), rS=getM(sid,sub,'ass'), rH=getM(sid,sub,'half');
       const hasAny=rA!==''||rS!==''||rH!=='';
       const wt=rH!==''?+(Number(rH)/HALF_MAX*10).toFixed(1):0;
@@ -298,15 +302,15 @@ function mrk(){
       <td>${i+1}</td>
       <td>${s.no||''}</td>
       <td class="mrk-nm">${esc(s.name||'')}</td>
-      ${subCells}
-      <td><b>${maxTot?grand:''}</b></td>
-      <td><b>${overallGr}</b></td>
+      ${halfCells}${pracCells}${subCells}
+      <td><b>${maxTot?+grand.toFixed(1):''}</b></td>
+      
       <td>${wd}</td>
       <td>${esc(rem)}</td>
     </tr>`;
   }).join('');
-  const pracCols=hasPrac?PRAC.length+2:0, subCols=subs.length*5+pracCols;
-  const cw=(64/Math.max(subCols,1)).toFixed(2);
+  const pracCols=hasPrac?PRAC.length+2:0, halfCols=hs.length?hs.length+1:0, subCols=subs.reduce((a,x)=>a+sw(x),0)+pracCols+halfCols;
+  const cw=(69/Math.max(subCols,1)).toFixed(2);
   const tbl=`<style>
   .mrk-wrap{font-family:inherit;color:#000;background:#fff}
   .mrk-hd{text-align:center;margin-bottom:4px;line-height:1.2}
@@ -316,6 +320,9 @@ function mrk(){
   .mrk-tbl th,.mrk-tbl td{border:1px solid #333!important;padding:1.5px 2px!important;text-align:center!important;vertical-align:middle!important;line-height:1.12!important;word-break:break-word;overflow-wrap:anywhere}
   .mrk-tbl th{font-weight:700;background:#fff!important}
   .mrk-tbl.dense{font-size:6px!important}
+  .mrk-tbl thead tr:nth-child(2) th{height:64px;padding:0!important}
+  .vr{position:relative;width:100%;height:62px}
+  .vr span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;font-size:7px;font-weight:700}
   .mrk-nm{text-align:left!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important;font-size:8px!important;font-weight:600}
   .mrk-foot{display:flex;justify-content:space-between;margin-top:8px;font-size:9.5px;font-weight:600}
   @media print{@page{size:A4 landscape;margin:4mm}.mrk-tbl{font-size:7px!important}}
@@ -325,32 +332,32 @@ function mrk(){
     <div class="mrk-subhd">
       <span>മദ്രസ: ${esc(db.madrasa||'')} (${esc(db.mno||'')})</span>
       <span>ക്ലാസ്: ${esc(clsObj.name||'')} ${clsObj.sess?`(${esc(clsObj.sess)})`:''}</span>
-      <span>വർഷം: ${esc(y)}</span>
+      <span>വർഷം: ${esc(y)}</span></div><div class="mrk-subhd"><span>അർദ്ധവാർഷിക പരീക്ഷ: ${fd(eh.from)} മുതൽ ${fd(eh.to)} വരെ</span><span>വാർഷിക പരീക്ഷ (പ്രാക്ടിക്കൽ, ഖുർആൻ ഹിഫ്ള് ഉൾപ്പെടെ): ${fd(ea.from)} മുതൽ ${fd(ea.to)} വരെ</span>
     </div>
-    <table class="mrk-tbl${subCols>35?' dense':''}">
+    <table class="mrk-tbl${subCols>44?' dense':''}">
       <colgroup>
         <col style="width:2.6%">
         <col style="width:3.2%">
         <col style="width:12%">
         ${Array(subCols).fill('<col style="width:'+cw+'%">').join('')}
         <col style="width:4.2%">
-        <col style="width:3.4%">
+        
         <col style="width:4.2%">
-        <col style="width:6.6%">
+        <col style="width:4.5%">
       </colgroup>
       <thead>
         <tr>
           <th rowspan="2">ക്രമം</th>
           <th rowspan="2">നമ്പർ</th>
           <th rowspan="2">പേര്</th>
-          ${hasPrac?`<th colspan="${pracCols}">${PRAC_NAME}</th>`:''}${subs.map(sub=>`<th colspan="5">${esc(sub)}</th>`).join('')}
+          ${halfCols?`<th colspan="${halfCols}">അർദ്ധവാർഷികം</th>`:''}${hasPrac?`<th colspan="${pracCols}">${PRAC_NAME}</th>`:''}${subs.map(sub=>`<th colspan="${sw(sub)}">${esc(sub)}</th>`).join('')}
           <th rowspan="2">ആകെ</th>
-          <th rowspan="2">ഗ്രേഡ്</th>
-          <th rowspan="2">പ്ര.ദിനം</th>
+          
+          <th rowspan="2">ആകെ ഹാജർ</th>
           <th rowspan="2">റിമാർക്സ്</th>
         </tr>
         <tr>
-          ${hasPrac?PRAC.map(p=>`<th>${p[0]}<br>${p[1]}</th>`).join('')+'<th>ടോട്ടൽ<br>100</th><th>ഗ്രേഡ്</th>':''}${subs.map(()=>'<th>വാർഷികം<br>80</th><th>അസൈൻ.<br>10</th><th>വെയിറ്റേജ്<br>10</th><th>ടോട്ടൽ<br>100</th><th>ഗ്രേഡ്</th>').join('')}
+          ${halfCols?hs.map(x=>`<th>${vr(x)}</th>`).join('')+`<th>${vr('ടോട്ടൽ')}</th>`:''}${hasPrac?PRAC.map(p=>`<th>${vr(p[0]+' '+p[1])}</th>`).join('')+`<th>${vr('ടോട്ടൽ 100')}</th><th>${vr('ഗ്രേഡ്')}</th>`:''}${subs.map(sub=>sub===HIFZ_NAME?`<th>${vr('മാർക്ക് 100')}</th><th>${vr('ഗ്രേഡ്')}</th>`:`<th>${vr('വാർഷികം 80')}</th><th>${vr('അസൈൻ. 10')}</th><th>${vr('വെയിറ്റേജ് 10')}</th><th>${vr('ടോട്ടൽ 100')}</th><th>${vr('ഗ്രേഡ്')}</th>`).join('')}
         </tr>
       </thead>
       <tbody>${rows||'<tr><td colspan="'+(7+subCols)+'">വിവരങ്ങൾ ലഭ്യമല്ല</td></tr>'}</tbody>
@@ -362,13 +369,18 @@ function mrk(){
     </div>
   </div>`;
   window._mrk=tbl;
-  $('#pg').innerHTML=`<div class="g"><label>ക്ലാസ്<select onchange="sel.cls=this.value;mrk()">${opts(db.classes,c)}</select></label></div><p class="mu">ഒറ്റ A4 ലാൻഡ്സ്കേപ്പ് പേജിൽ ഒതുങ്ങുന്ന മാർക്ക് രജിസ്റ്റർ പ്രിവ്യൂവും PDF-ഉം.</p>${btns('_mrk','mark-register')}<div class="scroll card">${tbl}</div>`;
+  $('#pg').innerHTML=`<div class="g"><label>ക്ലാസ്<select onchange="sel.cls=this.value;mrk()">${opts(db.classes,c)}</select></label></div><div class="g"><label>അർദ്ധവാർഷികം മുതൽ<input type="date" value="${eh.from||''}" onchange="setEx('${c}','half','from',this.value)"></label><label>അർദ്ധവാർഷികം വരെ<input type="date" value="${eh.to||''}" onchange="setEx('${c}','half','to',this.value)"></label><label>വാർഷികം മുതൽ<input type="date" value="${ea.from||''}" onchange="setEx('${c}','ann','from',this.value)"></label><label>വാർഷികം വരെ<input type="date" value="${ea.to||''}" onchange="setEx('${c}','ann','to',this.value)"></label></div><p class="mu">ഒറ്റ A4 ലാൻഡ്സ്കേപ്പ് പേജിൽ ഒതുങ്ങുന്ന മാർക്ക് രജിസ്റ്റർ പ്രിവ്യൂവും PDF-ഉം.</p>${btns('_mrk','mark-register')}<div class="scroll card">${tbl}</div>`;
 }
 /* മുഅല്ലിം രജിസ്റ്റർ */
 const PRAC_NAME='പ്രാക്ടിക്കൽ';
 const SUBJECTS=['ഖുർആൻ ഹിഫ്ള്','ഫിഖ്ഹ്','ദുറൂസ്','തജ്വീദ്','തസ്കിയ','തഫ്ഹീം',PRAC_NAME];
 const PRAC=[['ഭാഗം 1',20],['ഭാഗം 2',20],['ഭാഗം 3',20],['ഭാഗം 4',15],['ഭാഗം 5',15],['ഭാഗം 6',10]];
 const HALF_MAX=100;
+const DEF_SUBS=SUBJECTS.slice(0,5).concat(PRAC_NAME);
+const HIFZ_NAME='ഖുർആൻ ഹിഫ്ള്';
+const sw=n=>n===HIFZ_NAME?2:5;
+function setEx(c,k,f,v){db.exams=db.exams||{};db.exams[c]=db.exams[c]||{};(db.exams[c][k]=db.exams[c][k]||{})[f]=v;save();mrk()}
+const vr=t=>`<div class="vr"><span>${t}</span></div>`;
 const COURSES=['ഫൈനൽ','സെക്കൻഡറി','പ്രിലിമിനറി','ഹിസ്ബ്','ട്രെയിനിങ്','ITTC','ഹത്തുനസ്ഹ്','സമഗ്ര ട്രെയിനിങ്','ഇൻ സർവീസ്','പ്രത്യേക ബഹുമതി'];
 function svc(t){if(!t.joined)return'';const a=new Date(t.joined),b=t.stop?new Date(t.stop):new Date();let m=(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth();if(b.getDate()<a.getDate())m--;m=Math.max(m,0);return Math.floor(m/12)+' വർഷം '+(m%12)+' മാസം'}
 function mreg(){const t=window._et?db.teachers.find(x=>x.id==window._et):{},v=k=>t[k]||'';
@@ -492,11 +504,11 @@ const tbl=`<style>
 </style>${bh('ISLAMIC EDUCATIONAL BOARD','MU-ALLIM SIGNATURE REGISTER')}<div style="display:flex;justify-content:space-between;margin:5px 0;font-size:12.5px;font-weight:600"><span>മദ്രസ: ${esc(db.madrasa||'')} (${esc(db.mno||'')})</span><span>മാസം: ${lbl(ms,me)} ${ms.slice(0,4)}</span></div><table class="regt msig-tbl"><colgroup><col style="width:3.5%"><col style="width:13.5%">${days.map(()=>`<col style="width:${dayW}%">`).join('')}</colgroup><thead><tr><th>നമ്പർ</th><th>പേര്</th>${days.map(d=>`<th>${+d.slice(8)}</th>`).join('')}</tr></thead><tbody>${rows}</tbody></table><div class="msig-foot"><span>സദർ മുഅല്ലിം: ..................................................</span><span>മുഫത്തിഷ്: ..................................................</span></div>`;
 window._sg=tbl;$('#pg').innerHTML=`${rng('sig')}<p class="mu">ഓരോ ദിവസവും രണ്ട് വരി (സെക്ഷൻ 1, 2). അധ്യാപകൻ ആ സെക്ഷനിലെ ക്ലാസ് ഹാജർ സമർപ്പിച്ചാൽ ഒപ്പ് 90° തിരിഞ്ഞും, ഒപ്പില്ലെങ്കിൽ പേര് കള്ളിയിൽ ഒതുങ്ങിയും വരും.</p>${btns('_sg','signature-register')}<div class="scroll card">${tbl}</div>`}
 function set(){$('#pg').innerHTML=`<div class="card"><b>മദ്രസ</b>${f('m_name','മദ്രസയുടെ പേര്','text',db.madrasa)}${f('m_no','മദ്രസയുടെ രജിസ്റ്റർ നമ്പർ','text',db.mno||'')}${f('m_next','അടുത്ത പ്രവേശന നമ്പർ','number',db.next)}<p><button onclick="db.madrasa=val('m_name');db.mno=val('m_no');db.next=+val('m_next');save();alert('സേവ് ചെയ്തു')">സേവ്</button></p></div>
-<div class="card"><b>ക്ലാസുകൾ</b>${db.classes.map(c=>`<div class="row"><span>${c.name} · സെക്ഷൻ ${c.sess} · ${db.teachers.find(t=>t.id==c.teacher)?.name||'-'}</span><div>${SUBJECTS.map((s,i)=>`<label><input type="checkbox" ${(c.subs||SUBJECTS).includes(s)?'checked':''} onchange="togSub('${c.id}',${i},this.checked)"> ${s}</label>`).join(' ')}</div><button class="sm" onclick="delC('${c.id}')">നീക്കുക</button></div>`).join('')}
-${f('c_name','പുതിയ ക്ലാസിൻ്റെ പേര്')}<div class="g"><label>സെക്ഷൻ<select id="c_s"><option>1</option><option>2</option></select></label><label>ക്ലാസ് അധ്യാപകൻ<select id="c_t">${opts(db.teachers)}</select></label></div><div>വിഷയങ്ങൾ: ${SUBJECTS.map((s,i)=>`<label><input type="checkbox" class="c_sub" value="${i}" checked> ${s}</label>`).join(' ')}</div><button onclick="addC()">ക്ലാസ് ചേർക്കുക</button></div>
+<div class="card"><b>ക്ലാസുകൾ</b>${db.classes.map(c=>`<div class="row"><span>${c.name} · സെക്ഷൻ ${c.sess} · ${db.teachers.find(t=>t.id==c.teacher)?.name||'-'}</span><div>${SUBJECTS.map((s,i)=>`<label><input type="checkbox" ${(c.subs||DEF_SUBS).includes(s)?'checked':''} onchange="togSub('${c.id}',${i},this.checked)"> ${s}</label>`).join(' ')}</div><button class="sm" onclick="delC('${c.id}')">നീക്കുക</button></div>`).join('')}
+${f('c_name','പുതിയ ക്ലാസിൻ്റെ പേര്')}<div class="g"><label>സെക്ഷൻ<select id="c_s"><option>1</option><option>2</option></select></label><label>ക്ലാസ് അധ്യാപകൻ<select id="c_t">${opts(db.teachers)}</select></label></div><div>വിഷയങ്ങൾ: ${SUBJECTS.map((s,i)=>`<label><input type="checkbox" class="c_sub" value="${i}" ${i<5||i==6?'checked':''}> ${s}</label>`).join(' ')}</div><button onclick="addC()">ക്ലാസ് ചേർക്കുക</button></div>
 ${setCard()}${trimCard()}<div class="card"><b>ബാക്കപ്പ്</b><p><button class="pri" onclick="driveBk()">☁ Google Drive-ലേക്ക് ബാക്കപ്പ്</button></p><p><button onclick="bk()">ബാക്കപ്പ് ഫോണിലേക്ക് ഡൗൺലോഡ്</button></p><p><button class="sm" onclick="chPin()">അഡ്മിൻ PIN മാറ്റുക</button></p><p><button class="sm" style="background:#b3261e;color:#fff;border-color:#b3261e" onclick="clearAll()">🗑 ടെസ്റ്റ്: എല്ലാ ഡാറ്റയും മായ്ക്കുക</button></p><label>റീസ്റ്റോർ (ബാക്കപ്പ് ഫയൽ)<input type="file" accept=".json" onchange="rs(this.files[0])"></label></div>`}
-function addC(){if(!val('c_name'))return;db.classes.push({id:'c'+Date.now(),name:val('c_name'),sess:$('#c_s').value,teacher:$('#c_t').value,subs:[...document.querySelectorAll('.c_sub:checked')].map(x=>SUBJECTS[+x.value])});save();set()}
-function togSub(id,i,on){const c=db.classes.find(x=>x.id==id);if(!c)return;const a=c.subs||[...SUBJECTS],s=SUBJECTS[i];c.subs=SUBJECTS.filter(x=>x==s?on:a.includes(x));save()}
+function addC(){if(!val('c_name'))return;db.classes.push({id:'c'+Date.now(),name:val('c_name'),sess:$('#c_s').value,teacher:$('#c_t').value,subs:[...document.querySelectorAll('.c_sub:checked')].map(x=>SUBJECTS[+x.value]).filter((x,i,a)=>x===PRAC_NAME||a.filter(y=>y!==PRAC_NAME).indexOf(x)<5)});save();set()}
+function togSub(id,i,on){const c=db.classes.find(x=>x.id==id);if(!c)return;const a=c.subs||[...DEF_SUBS],s=SUBJECTS[i];if(on&&s!==PRAC_NAME&&a.filter(x=>x!==PRAC_NAME).length>=5){alert('പരമാവധി 5 വിഷയം മാത്രം');set();return}c.subs=SUBJECTS.filter(x=>x==s?on:a.includes(x));save()}
 
 function promo(){const c=db.classes.find(x=>x.id==sel.pc)?sel.pc:db.classes[0]?.id;sel.pc=c;
 if(!c){$('#pg').innerHTML='<p class="warn">ക്ലാസുകളില്ല.</p>';return}
