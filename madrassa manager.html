@@ -263,6 +263,8 @@ function mrk(){
   const clsObj=cls(c)||{name:c,sess:''};
   const ex=(db.exams&&db.exams[c])||{}, eh=ex.half||{}, ea=ex.ann||{};
   const fd=d=>d?d.split('-').reverse().join('-'):'........';
+  const ys0=ysFor(new Date().toISOString().slice(0,10));
+  const twd=Object.keys(db.att||{}).filter(k=>{const p=k.split('|');return p[0]==c&&p[1]>=ys0&&!db.att[k].holiday}).length;
   const st=db.students.filter(s=>clsOn(s,sel.from||'2026-06-01')==c).sort((a,b)=>(a.no||0)-(b.no||0));
   const list=(clsObj.subs&&clsObj.subs.length)?clsObj.subs:DEF_SUBS;
   const subs=list.filter(x=>x!==PRAC_NAME).slice(0,5).sort((a,b)=>(a===HIFZ_NAME)-(b===HIFZ_NAME)), hs=subs.filter(x=>x!==HIFZ_NAME), hasPrac=list.includes(PRAC_NAME);
@@ -296,7 +298,7 @@ function mrk(){
       return`<td>${rA}</td><td>${rS}</td><td>${rH!==''?wt:''}</td><td><b>${tot}</b></td><td>${hasAny?gradeOf(tot):''}</td>`;
     }).join('');
     const overallGr=maxTot?gradeOf((grand/maxTot)*100):'';
-    const wd=getM(s.id||s.no,'_meta','wd')||'';
+    const pdays=wd(s,ys0,'9999-12-31').p;
     const rem=getM(s.id||s.no,'_meta','rem')||'';
     return`<tr>
       <td>${i+1}</td>
@@ -305,12 +307,12 @@ function mrk(){
       ${halfCells}${pracCells}${subCells}
       <td><b>${maxTot?+grand.toFixed(1):''}</b></td>
       
-      <td>${wd}</td>
+      <td>${pdays}</td>
       <td>${esc(rem)}</td>
     </tr>`;
   }).join('');
   const pracCols=hasPrac?PRAC.length+2:0, halfCols=hs.length?hs.length+1:0, subCols=subs.reduce((a,x)=>a+sw(x),0)+pracCols+halfCols;
-  const cw=(69/Math.max(subCols,1)).toFixed(2);
+  const cw=(66.5/Math.max(subCols,1)).toFixed(2);
   const tbl=`<style>
   .mrk-wrap{font-family:inherit;color:#000;background:#fff}
   .mrk-hd{text-align:center;margin-bottom:4px;line-height:1.2}
@@ -320,6 +322,17 @@ function mrk(){
   .mrk-tbl th,.mrk-tbl td{border:1px solid #333!important;padding:1.5px 2px!important;text-align:center!important;vertical-align:middle!important;line-height:1.12!important;word-break:break-word;overflow-wrap:anywhere}
   .mrk-tbl th{font-weight:700;background:#fff!important}
   .mrk-tbl.dense{font-size:6px!important}
+  .mrk-wrap .mrk-hd b{font-size:18px!important}
+  .mrk-wrap .mrk-hd span{font-size:12px!important}
+  .mrk-wrap .mrk-subhd{font-size:12px!important}
+  .mrk-wrap .mrk-foot{font-size:12px!important}
+  .mrk-wrap .mrk-tbl{font-size:11px!important}
+  .mrk-wrap .mrk-tbl th,.mrk-wrap .mrk-tbl td{padding:6px 2px!important}
+  .mrk-wrap .mrk-tbl .mrk-nm{font-size:12px!important}
+  .mrk-wrap .mrk-tbl thead tr:nth-child(2) th{height:100px!important;padding:0!important}
+  .mrk-wrap .mrk-tbl th.mx{font-size:10px!important;font-weight:600;padding:3px 1px!important}
+  .mrk-wrap .vr{height:98px}
+  .mrk-wrap .vr span{font-size:10.5px!important}
   .mrk-tbl thead tr:nth-child(2) th{height:64px;padding:0!important}
   .vr{position:relative;width:100%;height:62px}
   .vr span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;font-size:7px;font-weight:700}
@@ -336,8 +349,8 @@ function mrk(){
     </div>
     <table class="mrk-tbl${subCols>44?' dense':''}">
       <colgroup>
-        <col style="width:2.6%">
-        <col style="width:3.2%">
+        <col style="width:3.8%">
+        <col style="width:4.6%">
         <col style="width:12%">
         ${Array(subCols).fill('<col style="width:'+cw+'%">').join('')}
         <col style="width:4.2%">
@@ -357,7 +370,10 @@ function mrk(){
           <th rowspan="2">റിമാർക്സ്</th>
         </tr>
         <tr>
-          ${halfCols?hs.map(x=>`<th>${vr(x)}</th>`).join('')+`<th>${vr('ടോട്ടൽ')}</th>`:''}${hasPrac?PRAC.map(p=>`<th>${vr(p[0]+' '+p[1])}</th>`).join('')+`<th>${vr('ടോട്ടൽ 100')}</th><th>${vr('ഗ്രേഡ്')}</th>`:''}${subs.map(sub=>sub===HIFZ_NAME?`<th>${vr('മാർക്ക് 100')}</th><th>${vr('ഗ്രേഡ്')}</th>`:`<th>${vr('വാർഷികം 80')}</th><th>${vr('അസൈൻ. 10')}</th><th>${vr('വെയിറ്റേജ് 10')}</th><th>${vr('ടോട്ടൽ 100')}</th><th>${vr('ഗ്രേഡ്')}</th>`).join('')}
+          ${halfCols?hs.map(x=>`<th>${vr(x)}</th>`).join('')+`<th>${vr('ടോട്ടൽ')}</th>`:''}${hasPrac?PRAC.map(p=>`<th>${vr(p[0])}</th>`).join('')+`<th>${vr('ടോട്ടൽ')}</th><th>${vr('ഗ്രേഡ്')}</th>`:''}${subs.map(sub=>sub===HIFZ_NAME?`<th>${vr('മാർക്ക്')}</th><th>${vr('ഗ്രേഡ്')}</th>`:`<th>${vr('വാർഷികം')}</th><th>${vr('അസൈൻ.')}</th><th>${vr('വെയിറ്റേജ്')}</th><th>${vr('ടോട്ടൽ')}</th><th>${vr('ഗ്രേഡ്')}</th>`).join('')}
+        </tr>
+        <tr>
+          <th class="mx" colspan="3">പരമാവധി മാർക്ക്</th>${halfCols?hs.map(()=>'<th class="mx">100</th>').join('')+`<th class="mx">${hs.length*100}</th>`:''}${hasPrac?PRAC.map(p=>`<th class="mx">${p[1]}</th>`).join('')+'<th class="mx">100</th><th class="mx"></th>':''}${subs.map(sub=>sub===HIFZ_NAME?'<th class="mx">100</th><th class="mx"></th>':'<th class="mx">80</th><th class="mx">10</th><th class="mx">10</th><th class="mx">100</th><th class="mx"></th>').join('')}<th class="mx">${(hasPrac?100:0)+subs.length*100}</th><th class="mx">${twd}</th><th class="mx"></th>
         </tr>
       </thead>
       <tbody>${rows||'<tr><td colspan="'+(7+subCols)+'">വിവരങ്ങൾ ലഭ്യമല്ല</td></tr>'}</tbody>
@@ -374,7 +390,7 @@ function mrk(){
 /* മുഅല്ലിം രജിസ്റ്റർ */
 const PRAC_NAME='പ്രാക്ടിക്കൽ';
 const SUBJECTS=['ഖുർആൻ ഹിഫ്ള്','ഫിഖ്ഹ്','ദുറൂസ്','തജ്വീദ്','തസ്കിയ','തഫ്ഹീം',PRAC_NAME];
-const PRAC=[['ഭാഗം 1',20],['ഭാഗം 2',20],['ഭാഗം 3',20],['ഭാഗം 4',15],['ഭാഗം 5',15],['ഭാഗം 6',10]];
+const PRAC=[['വായന',20],['എഴുത്ത്',20],['കർമ്മം',20],['ശീലം',15],['വേഷം',15],['ഹാജർ',10]];
 const HALF_MAX=100;
 const DEF_SUBS=SUBJECTS.slice(0,5).concat(PRAC_NAME);
 const HIFZ_NAME='ഖുർആൻ ഹിഫ്ള്';
