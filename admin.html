@@ -328,8 +328,23 @@ function mrk(){
   const bd='border:1px solid #333;padding:3px 4px;text-align:center;font-size:12px;background:#fff';
   const bx=(t,pl,sg)=>{const a=cnt(st),b=cnt(pl),S=`style="${bd}"`,B=`style="${bd};font-weight:700"`;
     return`<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin-top:8px"><tr><td colspan="7" style="${bd};font-weight:700;font-size:13px">${t}</td></tr><tr><td colspan="3" ${B}>ആകെ കുട്ടികൾ</td><td colspan="3" ${B}>വിജയികൾ</td><td rowspan="2" ${B}>ശതമാനം</td></tr><tr><td ${B}>ആൺ</td><td ${B}>പെൺ</td><td ${B}>ടോട്ടൽ</td><td ${B}>ആൺ</td><td ${B}>പെൺ</td><td ${B}>ടോട്ടൽ</td></tr><tr><td ${S}>${a[0]}</td><td ${S}>${a[1]}</td><td ${S}><b>${a[2]}</b></td><td ${S}>${b[0]}</td><td ${S}>${b[1]}</td><td ${S}><b>${b[2]}</b></td><td ${S}><b>${a[2]?(b[2]/a[2]*100).toFixed(1):'0.0'}%</b></td></tr><tr><td colspan="7" style="${bd};text-align:left;padding:18px 10px 6px"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600">${sg.map(x=>`<span>${x}<br>..................</span>`).join('')}</div></td></tr></table>`};
-  const plain=(t,pl,sg)=>{const a=cnt(st),b=cnt(pl);return`<div style="margin-top:10px;font-size:13px;line-height:1.5"><div><b>${t}:</b> ആകെ കുട്ടികൾ <b>${a[2]}</b> (ആൺ ${a[0]} | പെൺ ${a[1]}) &nbsp;|&nbsp; വിജയികൾ <b>${b[2]}</b> (ആൺ ${b[0]} | പെൺ ${b[1]}) &nbsp;|&nbsp; ശതമാനം <b>${a[2]?(b[2]/a[2]*100).toFixed(1):'0.0'}%</b></div><div style="display:flex;justify-content:space-between;margin-top:22px;font-size:12px;font-weight:600">${sg.map(x=>`<span>${x}: ..................</span>`).join('')}</div></div>`};
-  const sumHtml=plain('അർദ്ധവാർഷികം',hpL,['ക്ലാസ് മുഅല്ലിം ഒപ്പ്','സദർ മുഅല്ലിം ഒപ്പ്'])+plain('വാർഷികം',apL,['ക്ലാസ് മുഅല്ലിം ഒപ്പ്','സദർ മുഅല്ലിം ഒപ്പ്','മുഫത്തിഷ് ഒപ്പ്','മോണിറ്ററിംഗ് സമിതി']);
+  const aCnt=cnt(st),hCnt=cnt(hpL),anCnt=cnt(apL),pctOf=p=>aCnt[2]?(p/aCnt[2]*100).toFixed(1):'0.0';
+  const sumHtml=`<div style="margin-top:5px;font-size:9.5px;line-height:1.35;color:#000">
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
+      <span><b>അർദ്ധവാർഷികം:</b> ആകെ <b>${aCnt[2]}</b> | വിജയികൾ <b>${hCnt[2]}</b> (${pctOf(hCnt[2])}%)</span>
+      <span>ക്ലാസ് മുഅല്ലിം ഒപ്പ്: ............</span>
+      <span>സദർ മുഅല്ലിം ഒപ്പ്: ............</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:3px">
+      <span><b>വാർഷികം:</b> ആകെ <b>${aCnt[2]}</b> | വിജയികൾ <b>${anCnt[2]}</b> (${pctOf(anCnt[2])}%)</span>
+      <span>ക്ലാസ് മുഅല്ലിം ഒപ്പ്: ............</span>
+      <span>സദർ മുഅല്ലിം ഒപ്പ്: ............</span>
+    </div>
+    <div style="display:flex;justify-content:space-between;gap:16px;margin-top:6px;font-weight:600">
+      <span>മുഫത്തിഷ് ഒപ്പ്: .......................</span>
+      <span>മോണിറ്ററിംഗ് സമിതി ഒപ്പ്: .......................</span>
+    </div>
+  </div>`;
   const cw=(66.5/Math.max(subCols,1)).toFixed(2);
   const HDR=`
     <div class="mrk-hd"><b>ISLAMIC EDUCATIONAL BOARD</b><br><span style="font-size:9px">സമസ്ത കേരള സുന്നി വിദ്യാഭ്യാസ ബോർഡ് — <b>MARK REGISTER</b></span></div>
