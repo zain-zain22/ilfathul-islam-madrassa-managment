@@ -304,7 +304,7 @@ function mrk(){
       <td>${i+1}</td>
       <td>${s.no||''}</td>
       <td class="mrk-nm">${esc(s.name||'')}</td>
-      ${halfCells}${pracCells}${subCells}
+      ${rot(halfCells+pracCells+subCells)}
       <td><b>${maxTot?+grand.toFixed(1):''}</b></td>
       
       <td>${pdays}</td>
@@ -333,6 +333,10 @@ function mrk(){
   .mrk-wrap .mrk-tbl th.mx{font-size:10px!important;font-weight:600;padding:3px 1px!important}
   .mrk-wrap .vr{height:98px}
   .mrk-wrap .vr span{font-size:10.5px!important}
+  .mrk-wrap .mrk-tbl td{padding:2px!important}
+  .mrk-wrap .vn{position:relative;width:100%;height:30px}
+  .mrk-wrap .vn span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;font-size:11px}
+  .mrk-wrap .mrk-tbl th.mx .vn span{font-size:10px;font-weight:600}
   .mrk-tbl thead tr:nth-child(2) th{height:64px;padding:0!important}
   .vr{position:relative;width:100%;height:62px}
   .vr span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;font-size:7px;font-weight:700}
@@ -345,7 +349,7 @@ function mrk(){
     <div class="mrk-subhd">
       <span>മദ്രസ: ${esc(db.madrasa||'')} (${esc(db.mno||'')})</span>
       <span>ക്ലാസ്: ${esc(clsObj.name||'')} ${clsObj.sess?`(${esc(clsObj.sess)})`:''}</span>
-      <span>വർഷം: ${esc(y)}</span></div><div class="mrk-subhd"><span>അർദ്ധവാർഷിക പരീക്ഷ: ${fd(eh.from)} മുതൽ ${fd(eh.to)} വരെ</span><span>വാർഷിക പരീക്ഷ (പ്രാക്ടിക്കൽ, ഖുർആൻ ഹിഫ്ള് ഉൾപ്പെടെ): ${fd(ea.from)} മുതൽ ${fd(ea.to)} വരെ</span>
+      <span>വർഷം: ${esc(y)}</span></div><div class="mrk-subhd"><span>അർദ്ധവാർഷിക പരീക്ഷ: ${fd(eh.from)} മുതൽ ${fd(eh.to)} വരെ</span><span>വാർഷിക പരീക്ഷ (പ്രാക്ടിക്കൽ ഉൾപ്പെടെ എല്ലാ വിഷയവും): ${fd(ea.from)} മുതൽ ${fd(ea.to)} വരെ</span>
     </div>
     <table class="mrk-tbl${subCols>44?' dense':''}">
       <colgroup>
@@ -360,20 +364,20 @@ function mrk(){
       </colgroup>
       <thead>
         <tr>
-          <th rowspan="2">ക്രമം</th>
-          <th rowspan="2">നമ്പർ</th>
-          <th rowspan="2">പേര്</th>
-          ${halfCols?`<th colspan="${halfCols}">അർദ്ധവാർഷികം</th>`:''}${hasPrac?`<th colspan="${pracCols}">${PRAC_NAME}</th>`:''}${subs.map(sub=>`<th colspan="${sw(sub)}">${esc(sub)}</th>`).join('')}
-          <th rowspan="2">ആകെ</th>
+          <th rowspan="3">ക്രമം</th>
+          <th rowspan="3">നമ്പർ</th>
+          <th rowspan="3">പേര്</th>
+          ${halfCols?`<th colspan="${halfCols}">അർദ്ധ<br>വാർഷികം</th>`:''}${hasPrac?`<th colspan="${pracCols}">${PRAC_NAME}</th>`:''}${subs.map(sub=>`<th colspan="${sw(sub)}" style="font-size:${sw(sub)==2?'8.5px':'11px'}">${esc(sub)}</th>`).join('')}
+          <th rowspan="2">${vr('ആകെ')}</th>
           
-          <th rowspan="2">ആകെ ഹാജർ</th>
-          <th rowspan="2">റിമാർക്സ്</th>
+          <th rowspan="2">${vr('ആകെ ഹാജർ')}</th>
+          <th rowspan="3">${vr('റിമാർക്സ്')}</th>
         </tr>
         <tr>
           ${halfCols?hs.map(x=>`<th>${vr(x)}</th>`).join('')+`<th>${vr('ടോട്ടൽ')}</th>`:''}${hasPrac?PRAC.map(p=>`<th>${vr(p[0])}</th>`).join('')+`<th>${vr('ടോട്ടൽ')}</th><th>${vr('ഗ്രേഡ്')}</th>`:''}${subs.map(sub=>sub===HIFZ_NAME?`<th>${vr('മാർക്ക്')}</th><th>${vr('ഗ്രേഡ്')}</th>`:`<th>${vr('വാർഷികം')}</th><th>${vr('അസൈൻ.')}</th><th>${vr('വെയിറ്റേജ്')}</th><th>${vr('ടോട്ടൽ')}</th><th>${vr('ഗ്രേഡ്')}</th>`).join('')}
         </tr>
         <tr>
-          <th class="mx" colspan="3">പരമാവധി മാർക്ക്</th>${halfCols?hs.map(()=>'<th class="mx">100</th>').join('')+`<th class="mx">${hs.length*100}</th>`:''}${hasPrac?PRAC.map(p=>`<th class="mx">${p[1]}</th>`).join('')+'<th class="mx">100</th><th class="mx"></th>':''}${subs.map(sub=>sub===HIFZ_NAME?'<th class="mx">100</th><th class="mx"></th>':'<th class="mx">80</th><th class="mx">10</th><th class="mx">10</th><th class="mx">100</th><th class="mx"></th>').join('')}<th class="mx">${(hasPrac?100:0)+subs.length*100}</th><th class="mx">${twd}</th><th class="mx"></th>
+          ${halfCols?hs.map(()=>mx(100)).join('')+mx(hs.length*100):''}${hasPrac?PRAC.map(p=>mx(p[1])).join('')+mx(100)+'<th class="mx"></th>':''}${subs.map(sub=>sub===HIFZ_NAME?mx(100)+'<th class="mx"></th>':mx(80)+mx(10)+mx(10)+mx(100)+'<th class="mx"></th>').join('')}${mx((hasPrac?100:0)+subs.length*100)}${mx(twd)}
         </tr>
       </thead>
       <tbody>${rows||'<tr><td colspan="'+(7+subCols)+'">വിവരങ്ങൾ ലഭ്യമല്ല</td></tr>'}</tbody>
@@ -395,6 +399,8 @@ const HALF_MAX=100;
 const DEF_SUBS=SUBJECTS.slice(0,5).concat(PRAC_NAME);
 const HIFZ_NAME='ഖുർആൻ ഹിഫ്ള്';
 const sw=n=>n===HIFZ_NAME?2:5;
+const rot=h=>h.replace(/<td>([^<]+)<\/td>/g,'<td><div class="vn"><span>$1</span></div></td>').replace(/<td><b>([^<]+)<\/b><\/td>/g,'<td><div class="vn"><span><b>$1</b></span></div></td>');
+const mx=n=>'<th class="mx"><div class="vn"><span>'+n+'</span></div></th>';
 function setEx(c,k,f,v){db.exams=db.exams||{};db.exams[c]=db.exams[c]||{};(db.exams[c][k]=db.exams[c][k]||{})[f]=v;save();mrk()}
 const vr=t=>`<div class="vr"><span>${t}</span></div>`;
 const COURSES=['ഫൈനൽ','സെക്കൻഡറി','പ്രിലിമിനറി','ഹിസ്ബ്','ട്രെയിനിങ്','ITTC','ഹത്തുനസ്ഹ്','സമഗ്ര ട്രെയിനിങ്','ഇൻ സർവീസ്','പ്രത്യേക ബഹുമതി'];
