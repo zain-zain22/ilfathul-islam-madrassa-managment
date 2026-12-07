@@ -274,8 +274,8 @@ function mrk(){
   };
   const gradeOf=pct=>{
     if(pct===''||isNaN(pct))return'';
-    if(pct>=90)return'A+';if(pct>=80)return'A';if(pct>=70)return'B+';
-    if(pct>=60)return'B';if(pct>=50)return'C+';if(pct>=40)return'C';if(pct>=33)return'D';return'E';
+    if(pct>=96)return'A++';if(pct>=91)return'A+';if(pct>=81)return'A';if(pct>=71)return'B+';
+    if(pct>=61)return'B';if(pct>=51)return'C+';if(pct>=40)return'C';return'D';
   };
   const rows=st.map((s,i)=>{
     let grand=0,maxTot=0;
@@ -283,7 +283,8 @@ function mrk(){
     const hv=hs.map(x=>getM(sid,x,'half')), hAny=hv.some(x=>x!==''), halfCells=hs.length?hv.map(x=>`<td>${x}</td>`).join('')+`<td><b>${hAny?+hv.reduce((a,x)=>a+(Number(x)||0),0).toFixed(1):''}</b></td>`:'';
     const pracCells=!hasPrac?'':(()=>{
       const v=PRAC.map((_,k)=>getM(sid,PRAC_NAME,'p'+k));
-      const any=v.some(x=>x!=='');
+      const any=v.slice(0,5).some(x=>x!=='');
+      if(any&&twd)v[5]=attOf(wd(s,ys0,'9999-12-31').p/twd*100);
       const tot=any?v.reduce((a,x)=>a+(Number(x)||0),0):'';
       if(any){grand+=tot;maxTot+=100;}
       return v.map(x=>`<td>${x}</td>`).join('')+`<td><b>${tot}</b></td><td>${any?gradeOf(tot):''}</td>`;
@@ -292,7 +293,7 @@ function mrk(){
       if(sub===HIFZ_NAME){const m=getM(sid,sub,'ann'),has=m!=='';if(has){grand+=Number(m)||0;maxTot+=100;}return`<td>${m}</td><td>${has?gradeOf(Number(m)||0):''}</td>`}
       const rA=getM(sid,sub,'ann'), rS=getM(sid,sub,'ass'), rH=getM(sid,sub,'half');
       const hasAny=rA!==''||rS!==''||rH!=='';
-      const wt=rH!==''?+(Number(rH)/HALF_MAX*10).toFixed(1):0;
+      const wt=rH!==''?wtOf(Number(rH)/HALF_MAX*100):0;
       const tot=hasAny?+((Number(rA)||0)+(Number(rS)||0)+wt).toFixed(1):'';
       if(hasAny){grand+=tot;maxTot+=100;}
       return`<td>${rA}</td><td>${rS}</td><td>${rH!==''?wt:''}</td><td><b>${tot}</b></td><td>${hasAny?gradeOf(tot):''}</td>`;
@@ -399,6 +400,8 @@ const HALF_MAX=100;
 const DEF_SUBS=SUBJECTS.slice(0,5).concat(PRAC_NAME);
 const HIFZ_NAME='ഖുർആൻ ഹിഫ്ള്';
 const sw=n=>n===HIFZ_NAME?2:5;
+const wtOf=p=>p>=91?10:p>=81?9:p>=71?8:p>=61?7:p>=51?6:p>=41?5:p>=31?4:p>=21?3:p>=11?2:p>0?1:0;
+const attOf=p=>p>=91?10:p>=81?8:p>=71?6:p>=61?4:p>=51?2:0;
 const rot=h=>h.replace(/<td>([^<]+)<\/td>/g,'<td><div class="vn"><span>$1</span></div></td>').replace(/<td><b>([^<]+)<\/b><\/td>/g,'<td><div class="vn"><span><b>$1</b></span></div></td>');
 const mx=n=>'<th class="mx"><div class="vn"><span>'+n+'</span></div></th>';
 function setEx(c,k,f,v){db.exams=db.exams||{};db.exams[c]=db.exams[c]||{};(db.exams[c][k]=db.exams[c][k]||{})[f]=v;save();mrk()}
