@@ -328,23 +328,8 @@ function mrk(){
   const bd='border:1px solid #333;padding:3px 4px;text-align:center;font-size:12px;background:#fff';
   const bx=(t,pl,sg)=>{const a=cnt(st),b=cnt(pl),S=`style="${bd}"`,B=`style="${bd};font-weight:700"`;
     return`<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin-top:8px"><tr><td colspan="7" style="${bd};font-weight:700;font-size:13px">${t}</td></tr><tr><td colspan="3" ${B}>ആകെ കുട്ടികൾ</td><td colspan="3" ${B}>വിജയികൾ</td><td rowspan="2" ${B}>ശതമാനം</td></tr><tr><td ${B}>ആൺ</td><td ${B}>പെൺ</td><td ${B}>ടോട്ടൽ</td><td ${B}>ആൺ</td><td ${B}>പെൺ</td><td ${B}>ടോട്ടൽ</td></tr><tr><td ${S}>${a[0]}</td><td ${S}>${a[1]}</td><td ${S}><b>${a[2]}</b></td><td ${S}>${b[0]}</td><td ${S}>${b[1]}</td><td ${S}><b>${b[2]}</b></td><td ${S}><b>${a[2]?(b[2]/a[2]*100).toFixed(1):'0.0'}%</b></td></tr><tr><td colspan="7" style="${bd};text-align:left;padding:18px 10px 6px"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600">${sg.map(x=>`<span>${x}<br>..................</span>`).join('')}</div></td></tr></table>`};
-  const aCnt=cnt(st),hCnt=cnt(hpL),anCnt=cnt(apL),pctOf=p=>aCnt[2]?(p/aCnt[2]*100).toFixed(1):'0.0';
-  const sumHtml=`<div style="margin-top:5px;font-size:9.5px;line-height:1.35;color:#000">
-    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap">
-      <span><b>അർദ്ധവാർഷികം:</b> ആകെ <b>${aCnt[2]}</b> | വിജയികൾ <b>${hCnt[2]}</b> (${pctOf(hCnt[2])}%)</span>
-      <span>ക്ലാസ് മുഅല്ലിം ഒപ്പ്: ............</span>
-      <span>സദർ മുഅല്ലിം ഒപ്പ്: ............</span>
-    </div>
-    <div style="display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:3px">
-      <span><b>വാർഷികം:</b> ആകെ <b>${aCnt[2]}</b> | വിജയികൾ <b>${anCnt[2]}</b> (${pctOf(anCnt[2])}%)</span>
-      <span>ക്ലാസ് മുഅല്ലിം ഒപ്പ്: ............</span>
-      <span>സദർ മുഅല്ലിം ഒപ്പ്: ............</span>
-    </div>
-    <div style="display:flex;justify-content:space-between;gap:16px;margin-top:6px;font-weight:600">
-      <span>മുഫത്തിഷ് ഒപ്പ്: .......................</span>
-      <span>മോണിറ്ററിംഗ് സമിതി ഒപ്പ്: .......................</span>
-    </div>
-  </div>`;
+  const ln=(t,pl,sg)=>{const a=cnt(st),b=cnt(pl);return`<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;font-size:12.5px"><span><b>${t}:</b> ആകെ കുട്ടികൾ <b>${a[2]}</b> &nbsp;|&nbsp; വിജയികൾ <b>${b[2]}</b> &nbsp;|&nbsp; ശതമാനം <b>${a[2]?(b[2]/a[2]*100).toFixed(1):'0.0'}%</b></span>${sg.map(x=>`<span style="font-weight:600">${x}: ..............</span>`).join('')}</div>`};
+  const sumHtml=`<div style="margin-top:6px">`+ln('അർദ്ധവാർഷികം',hpL,['മുഅല്ലിം ഒപ്പ്','സദർ മുഅല്ലിം ഒപ്പ്'])+ln('വാർഷികം',apL,['മുഅല്ലിം ഒപ്പ്','സദർ മുഅല്ലിം ഒപ്പ്'])+`<div style="display:flex;justify-content:space-between;margin-top:22px;font-size:12.5px;font-weight:600"><span>മുഫത്തിഷ് ഒപ്പ്: ....................</span><span>മോണിറ്ററിംഗ് സമിതി ഒപ്പ്: ....................</span></div></div>`;
   const cw=(66.5/Math.max(subCols,1)).toFixed(2);
   const HDR=`
     <div class="mrk-hd"><b>ISLAMIC EDUCATIONAL BOARD</b><br><span style="font-size:9px">സമസ്ത കേരള സുന്നി വിദ്യാഭ്യാസ ബോർഡ് — <b>MARK REGISTER</b></span></div>
@@ -388,15 +373,11 @@ function mrk(){
     </table>`;
   const RA=rows?rows.split('</tr>').filter(x=>x.trim()).map(x=>x+'</tr>'):[], nR=RA.length;
   const PB='<div class="pgx" style="height:1px;page-break-after:always"></div>';
-  const F1=15, CN=15, CR=12, SAME=12;
+  const H2=HDR;
   let PAGES='';
-  if(nR<=SAME){PAGES=HDR+tblOf(rows)+sumHtml}
-  else{let i=Math.min(nR,F1);PAGES=HDR+tblOf(RA.slice(0,i).join(''));let done=false;
-    if(nR<=F1){PAGES+=PB+HDR+sumHtml;done=true}
-    while(!done&&i<nR){const rem=nR-i;PAGES+=PB+HDR;
-      if(rem<=CR){PAGES+=tblOf(RA.slice(i).join(''))+sumHtml;i=nR;done=true}
-      else{const k=Math.min(rem,CN);PAGES+=tblOf(RA.slice(i,i+k).join(''));i+=k}}
-    if(!done)PAGES+=PB+HDR+sumHtml}
+  if(nR<=10){PAGES=HDR+tblOf(rows)+sumHtml}
+  else{let i=0,r=nR;while(r>10){const k=Math.min(15,r-1);PAGES+=(i?PB:'')+HDR+tblOf(RA.slice(i,i+k).join(''));i+=k;r-=k}
+    PAGES+=PB+HDR+tblOf(RA.slice(i).join(''))+sumHtml}
   const tbl=`<style>
   .mrk-wrap{font-family:inherit;color:#000;background:#fff}
   .mrk-hd{text-align:center;margin-bottom:4px;line-height:1.2}
@@ -412,16 +393,16 @@ function mrk(){
   .mrk-wrap .mrk-foot{font-size:12px!important}
   .mrk-wrap .mrk-tbl{font-size:11px!important}
   .mrk-wrap .mrk-tbl th,.mrk-wrap .mrk-tbl td{padding:6px 2px!important}
-  .mrk-wrap .mrk-tbl .mrk-nm{font-size:12px!important}
-  .mrk-wrap .mrk-tbl thead tr:nth-child(2) th{height:100px!important;padding:0!important}
+  .mrk-wrap .mrk-tbl .mrk-nm{font-size:11px!important}
+  .mrk-wrap .mrk-tbl thead tr:nth-child(2) th{height:88px!important;padding:0!important}
   .mrk-wrap .mrk-tbl th.mx{font-size:10px!important;font-weight:600;padding:3px 1px!important}
-  .mrk-wrap .vr{height:98px}
+  .mrk-wrap .vr{height:86px}
   .mrk-wrap .vr span{font-size:10.5px!important}
-  .mrk-wrap .mrk-tbl td{padding:2px!important}
-  .mrk-wrap .vn{position:relative;width:100%;height:30px}
+  .mrk-wrap .mrk-tbl td{padding:1px!important}
+  .mrk-wrap .vn{position:relative;width:100%;height:22px}
   .mrk-wrap .vn span{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-90deg);white-space:nowrap;font-size:11px}
   .mrk-wrap .mrk-tbl th.mx .vn span{font-size:10px;font-weight:600}
-  .mrk-wrap .mrk-tbl tbody td{height:35px}
+  .mrk-wrap .mrk-tbl tbody td{height:26px}
   .mrk-wrap.c1 .mrk-tbl tbody td{height:24px}
   .mrk-wrap.c2 .mrk-tbl tbody td{height:18px}
   .mrk-wrap.c1 .vn{height:22px}
