@@ -330,7 +330,7 @@ function mrk(){
     return`<table style="width:100%;border-collapse:collapse;table-layout:fixed;margin-top:8px"><tr><td colspan="7" style="${bd};font-weight:700;font-size:13px">${t}</td></tr><tr><td colspan="3" ${B}>ആകെ കുട്ടികൾ</td><td colspan="3" ${B}>വിജയികൾ</td><td rowspan="2" ${B}>ശതമാനം</td></tr><tr><td ${B}>ആൺ</td><td ${B}>പെൺ</td><td ${B}>ടോട്ടൽ</td><td ${B}>ആൺ</td><td ${B}>പെൺ</td><td ${B}>ടോട്ടൽ</td></tr><tr><td ${S}>${a[0]}</td><td ${S}>${a[1]}</td><td ${S}><b>${a[2]}</b></td><td ${S}>${b[0]}</td><td ${S}>${b[1]}</td><td ${S}><b>${b[2]}</b></td><td ${S}><b>${a[2]?(b[2]/a[2]*100).toFixed(1):'0.0'}%</b></td></tr><tr><td colspan="7" style="${bd};text-align:left;padding:18px 10px 6px"><div style="display:flex;justify-content:space-between;font-size:12px;font-weight:600">${sg.map(x=>`<span>${x}<br>..................</span>`).join('')}</div></td></tr></table>`};
   const ln=(t,pl,sg)=>{const a=cnt(st),b=cnt(pl);return`<div style="display:flex;justify-content:space-between;align-items:baseline;margin-top:22px;font-size:12.5px"><span><b>${t}:</b> ആകെ കുട്ടികൾ <b>${a[2]}</b>  |  വിജയികൾ <b>${b[2]}</b>  |  ശതമാനം <b>${a[2]?(b[2]/a[2]*100).toFixed(1):'0.0'}%</b></span>${sg.map(x=>`<span style="font-weight:600">${x}: ..............</span>`).join('')}</div>`};
   const sumHtml=`<div style="margin-top:6px">`+ln('അർദ്ധവാർഷികം',hpL,['മുഅല്ലിം ഒപ്പ്','സദർ മുഅല്ലിം ഒപ്പ്'])+ln('വാർഷികം',apL,['മുഅല്ലിം ഒപ്പ്','സദർ മുഅല്ലിം ഒപ്പ്'])+`<div style="display:flex;justify-content:space-between;margin-top:22px;font-size:12.5px;font-weight:600"><span>മുഫത്തിഷ് ഒപ്പ്: ....................</span><span>മോണിറ്ററിംഗ് സമിതി ഒപ്പ്: ....................</span></div></div>`;
-  const cw=(66.5/Math.max(subCols,1)).toFixed(2);
+  const cw=(69.5/Math.max(subCols,1)).toFixed(2);
   const HDR=`
     <div class="mrk-hd"><b>ISLAMIC EDUCATIONAL BOARD</b><br><span style="font-size:9px">സമസ്ത കേരള സുന്നി വിദ്യാഭ്യാസ ബോർഡ് — <b>MARK REGISTER</b></span></div>
     <div class="mrk-subhd">
@@ -355,14 +355,14 @@ function mrk(){
           <th rowspan="3">ക്രമം</th>
           <th rowspan="3">നമ്പർ</th>
           <th rowspan="3">പേര്</th>
-          ${halfCols?`<th colspan="${halfCols}">അർദ്ധ<br>വാർഷികം</th>`:''}${hasPrac?`<th colspan="${pracCols}">${PRAC_NAME}</th>`:''}${subs.map(sub=>`<th colspan="${sw(sub)}" style="font-size:${sw(sub)==2?'8.5px':'11px'}">${esc(sub)}</th>`).join('')}
+          ${halfCols?`<th colspan="${halfCols}">അർദ്ധ<br>വാർഷികം</th>`:''}${hasPrac?`<th colspan="${pracCols}">${PRAC_NAME}</th>`:''}${subs.map(sub=>`<th colspan="${sw(sub)}" style="font-size:${sw(sub)==2?'8.5px;white-space:nowrap':'11px'}">${sub===HIFZ_NAME?'ഖുർആൻ<br>ഹിഫ്ള്':esc(sub)}</th>`).join('')}
           <th rowspan="2">${vr('ആകെ')}</th>
           
           <th rowspan="2">${vr('ആകെ ഹാജർ')}</th>
           <th rowspan="3">${vr('റിമാർക്സ്')}</th>
         </tr>
         <tr>
-          ${halfCols?hs.map(x=>`<th>${vr(x)}</th>`).join('')+`<th>${vr('ടോട്ടൽ')}</th>`:''}${hasPrac?PRAC.map(p=>`<th>${vr(p[0])}</th>`).join('')+`<th>${vr('ടോട്ടൽ')}</th><th>${vr('ഗ്രേഡ്')}</th>`:''}${subs.map(sub=>sub===HIFZ_NAME?`<th>${vr('മാർക്ക്')}</th><th>${vr('ഗ്രേഡ്')}</th>`:`<th>${vr('വാർഷികം')}</th><th>${vr('അസൈൻ.')}</th><th>${vr('വെയിറ്റേജ്')}</th><th>${vr('ടോട്ടൽ')}</th><th>${vr('ഗ്രേഡ്')}</th>`).join('')}
+          ${halfCols?hs.map(x=>x===HIFZ_NAME?`<th><div class="vr"><span style="font-size:8.5px!important;line-height:1.05;text-align:center">ഖുർആൻ<br>ഹിഫ്ള്</span></div></th>`:`<th>${vr(x)}</th>`).join('')+`<th>${vr('ടോട്ടൽ')}</th>`:''}${hasPrac?PRAC.map(p=>`<th>${vr(p[0])}</th>`).join('')+`<th>${vr('ടോട്ടൽ')}</th><th>${vr('ഗ്രേഡ്')}</th>`:''}${subs.map(sub=>sub===HIFZ_NAME?`<th>${vr('മാർക്ക്')}</th><th>${vr('ഗ്രേഡ്')}</th>`:`<th>${vr('വാർഷികം')}</th><th>${vr('അസൈൻ.')}</th><th>${vr('വെയിറ്റേജ്')}</th><th>${vr('ടോട്ടൽ')}</th><th>${vr('ഗ്രേഡ്')}</th>`).join('')}
         </tr>
         <tr>
           ${halfCols?hs.map(()=>mx(100)).join('')+mx(hs.length*100):''}${hasPrac?PRAC.map(p=>mx(p[1])).join('')+mx(100)+'<th class="mx"></th>':''}${subs.map(sub=>sub===HIFZ_NAME?mx(100)+'<th class="mx"></th>':mx(80)+mx(10)+mx(10)+mx(100)+'<th class="mx"></th>').join('')}${mx((hasPrac?100:0)+subs.length*100)}${mx(twd)}
@@ -378,6 +378,7 @@ function mrk(){
   if(nR<=10){PAGES=HDR+tblOf(rows)+sumHtml}
   else{let i=0,r=nR;while(r>10){const k=Math.min(15,r-1);PAGES+=(i?PB:'')+HDR+tblOf(RA.slice(i,i+k).join(''));i+=k;r-=k}
     PAGES+=PB+HDR+tblOf(RA.slice(i).join(''))+sumHtml}
+  PAGES=PAGES.split('<col style="width:4.2%">').join('<col style="width:3.2%">').split('<col style="width:4.5%">').join('<col style="width:3.4%">');
   const tbl=`<style>
   .mrk-wrap{font-family:inherit;color:#000;background:#fff}
   .mrk-hd{text-align:center;margin-bottom:4px;line-height:1.2}
