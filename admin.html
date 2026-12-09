@@ -344,7 +344,7 @@ function mrk(){
         <col style="width:2.8%">
         <col style="width:3.2%">
         <col style="width:14.4%">
-        ${Array(subCols).fill('<col style="width:'+cw+'%">').join('')}
+        ${Array(subCols).fill(0).map((_,k)=>{const hz=subs.includes(HIFZ_NAME),big=hz&&k>=subCols-2,wb=Number(cw)*1.5,wo=hz?(Number(cw)*subCols-2*wb)/(subCols-2):Number(cw);return '<col style="width:'+(big?wb:wo).toFixed(2)+'%">'}).join('')}
         <col style="width:4.2%">
         
         <col style="width:4.2%">
@@ -354,7 +354,7 @@ function mrk(){
         <tr>
           <th rowspan="3">${vr('ക്രമനമ്പർ')}</th>
           <th rowspan="3">${vr('അഡ്മിഷൻ നമ്പർ')}</th>
-          <th rowspan="3">പേര്</th>
+          <th rowspan="3"><div style="font-weight:700;margin-bottom:8px">പേര്</div><div style="display:flex;justify-content:center;gap:8px"><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:50px;height:50px;border:1.5px solid #333;border-radius:50%;font-size:9px;line-height:1.15"><span>ക്ലാസ്</span><b style="font-size:12px">${esc(String(clsObj.name||'').replace(/^ക്ലാസ്\s*/,''))}</b></div><div style="display:flex;flex-direction:column;align-items:center;justify-content:center;width:50px;height:50px;border:1.5px solid #333;border-radius:50%;font-size:9px;line-height:1.15"><span>ഡിവിഷൻ</span><b style="font-size:12px">${esc(clsObj.sess||'')}</b></div></div></th>
           ${halfCols?`<th colspan="${halfCols}">അർദ്ധ<br>വാർഷികം</th>`:''}${hasPrac?`<th colspan="${pracCols}">${PRAC_NAME}</th>`:''}${subs.map(sub=>`<th colspan="${sw(sub)}" style="font-size:${sw(sub)==2?'8.5px;white-space:nowrap':'11px'}">${sub===HIFZ_NAME?'ഖുർആൻ<br>ഹിഫ്ള്':esc(sub)}</th>`).join('')}
           <th rowspan="2">${vr('ആകെ')}</th>
           
