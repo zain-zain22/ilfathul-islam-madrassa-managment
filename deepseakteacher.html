@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="ml"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>അധ്യാപകർ – ഹാജർ</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef3ef;--sf:#fff;--tx:#17251e;--mu:#58685f;--ac:#17694a;--ac2:#e1f0e8;--bd:#d3ddd6;--rd:#b3261e;--am:#c98a0a}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#121a16;--sf:#1b2621;--tx:#e8efe9;--mu:#9bb0a4;--ac:#5fc79a;--ac2:#22372d;--bd:#33463c;--rd:#ff8a80;--am:#f0b84c}}
+html,body{margin:0;font-size:16px;background:var(--bg);color:var(--tx);font-family:'Noto Sans Malayalam',system-ui,sans-serif;line-height:1.6}
+body{padding:0 12px calc(96px + env(safe-area-inset-bottom,0px));max-width:900px;margin:auto}
+body.nobar{padding-bottom:40px}
+h1{font-size:19px;margin:0 -12px 8px;padding:calc(14px + env(safe-area-inset-top,0px)) 16px 14px;background:var(--ac);color:#fff;border-radius:0 0 22px 22px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+h2{font-size:17px;margin:18px 0 8px}
+button,select,input{font:inherit;color:var(--tx)}
+button{border:1px solid var(--bd);background:var(--sf);padding:12px 18px;border-radius:12px;cursor:pointer;font-weight:600;min-height:44px;transition:.12s}
+button:active{transform:scale(.97)}
+button.pri{background:var(--ac);color:#fff;border-color:var(--ac)}
+button.sm{padding:4px 10px;font-size:13px;min-height:36px}
+button:disabled{opacity:.5}
+.card{background:var(--sf);border:1px solid var(--bd);border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+label{display:block;font-size:13px;color:var(--mu);margin-top:8px}
+input,select{width:100%;box-sizing:border-box;padding:12px;border:1px solid var(--bd);border-radius:12px;background:var(--sf);min-height:44px}
+.mu{color:var(--mu);font-size:13px}.warn{color:var(--rd)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:999px;background:var(--ac2);color:var(--ac);font-size:13px;font-weight:600}
+.chip.leave{background:rgba(201,138,10,.15);color:var(--am)}
+.lg{background:transparent;border:1px solid rgba(255,255,255,.5);color:#fff;padding:6px 12px;font-size:13px;min-height:34px;border-radius:10px}
+.cc{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px;background:var(--sf);border:1px solid var(--bd);border-radius:14px;margin:8px 0;cursor:pointer;transition:.1s}
+.cc:active{background:var(--ac2);transform:scale(.99)}
+.cc.mine{border-left:4px solid var(--ac)}
+.cc .nm{font-weight:700;font-size:16px}
+.cc .sb{font-size:12px;color:var(--mu);margin-top:2px}
+.cc .st{padding:4px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--ac2);color:var(--ac);white-space:nowrap}
+.cc .st.pend{background:rgba(201,138,10,.15);color:var(--am)}
+.cc .st.done{background:rgba(23,105,74,.12);color:var(--ac)}
+.bar{position:fixed;bottom:0;left:0;right:0;padding:12px 16px calc(12px + env(safe-area-inset-bottom,0px));background:var(--sf);border-top:1px solid var(--bd);box-shadow:0 -4px 20px rgba(0,0,0,.08);z-index:10;display:flex;flex-direction:column;gap:6px}
+.bar .info{font-size:13px;color:var(--mu);text-align:center}
+.bar .info b{color:var(--ac);font-size:15px}
+.bar button{min-height:52px;font-size:16px;width:100%}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(20px);background:#17251e;color:#fff;padding:12px 22px;border-radius:14px;font-weight:600;z-index:100;opacity:0;transition:.25s;pointer-events:none;max-width:90%;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+.ai{display:flex;align-items:center;gap:10px;padding:12px 10px;border-bottom:1px solid var(--bd);cursor:pointer;user-select:none;transition:.1s}
+.ai:active{background:var(--ac2)}
+.ai .num{color:var(--mu);min-width:32px;font-variant-numeric:tabular-nums;font-weight:600}
+.ai .nm{flex:1;font-size:16px}
+.ai .st{min-width:44px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;background:var(--ac2);color:var(--ac);transition:.15s}
+.ai.ab{background:rgba(179,38,30,.07)}
+.ai.ab .nm{color:var(--rd)}
+.ai.ab .st{background:var(--rd);color:#fff}
+.leave-box{border:2px dashed var(--am);background:rgba(201,138,10,.06);border-radius:14px;padding:14px;margin:12px 0}
+.leave-box .t{font-weight:700;color:var(--am);margin-bottom:6px;font-size:15px}
+</style></head><body>
+<h1 id="ttl">അധ്യാപകർ – ഹാജർ</h1>
+<div class="mu" id="qb"></div>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<div id="bar" style="display:none"></div>
+<script>
+const API_URL='https://script.google.com/macros/s/AKfycbxBzUzcsGppeWVO87RiHysygaAz-bCnf6r8JgKDGyw0zgvx1jnSnPOe404qK0YEFRpZVg/exec';
+const $=s=>document.querySelector(s);
+const esc=x=>String(x==null?'':x).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const today=iso(new Date());
+const D=d=>d?String(d).split('-').reverse().join('-'):'';
+const val=id=>{const e=$('#'+id);return e?e.value.trim():''};
+async function api(a,data){const r=await fetch(API_URL,{method:'POST',body:JSON.stringify({action:a,...data})});const j=await r.json();if(!j.ok)throw new Error(j.error||'error');return j.data}
+
+const LS={t:'madrasa_t',me:'madrasa_me',q:'madrasa_q'};
+let db={madrasa:'',classes:[],students:[],att:{},teachers:[]};
+let me=null,sel={cls:null,date:today,subFor:null,reason:null},absent=new Set();
+let view='login',busy=false;
+
+const cls=id=>db.classes.find(c=>c.id==id)||{name:'-'};
+const stuIn=c=>db.students.filter(s=>s.classId==c&&!s.left).sort((a,b)=>a.no-b.no);
+function pending(c){const days=Object.keys(db.att).filter(k=>k.startsWith(c+'|')).map(k=>k.split('|')[1]).sort();if(!days.length)return[];
+  const out=[];let d=new Date(days[days.length-1]+'T00:00');d.setDate(d.getDate()+1);
+  while(iso(d)<today){if(d.getDay()!=0)out.push(iso(d));d.setDate(d.getDate()+1)}return out}
+
+function toast(m){const e=$('#toast');e.textContent=m;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('on'),2600)}
+const getQ=()=>{try{return JSON.parse(localStorage.getItem(LS.q))||[]}catch(e){return[]}};
+const setQ=q=>{try{localStorage.setItem(LS.q,JSON.stringify(q))}catch(e){}};
+function enqueue(r){const q=getQ();q.push(r);setQ(q);badge()}
+function badge(){const n=getQ().length;$('#qb').textContent=n?'⏳ '+n+' എണ്ണം അയയ്ക്കാൻ ബാക്കി':'⏳ '+n+' അയയ്ക്കാൻ ബാക്കി'}
+function applyQ(){const q=getQ();if(!q.length)return;q.forEach(r=>{const k=r.cls+'|'+r.date;db.att[k]=r.kind=='hol'?{holiday:r.holiday,by:r.by}:{absent:r.absent,by:r.by,subFor:r.subFor,reason:r.reason}})}
+
+async function flush(){if(busy)return;busy=true;let q=getQ();
+  while(q.length){try{await api('tSubmit',{rec:q[0]})}catch(e){if(!String(e.message).startsWith('REJECT'))break}q.shift();setQ(q)}
+  busy=false;badge();
+  if(!getQ().length&&navigator.onLine){await sync()}}
+
+async function sync(){try{const d=await api('tData');if(d){db=Object.assign(db,d);localStorage.setItem(LS.t,JSON.stringify(db));if(db.madrasa)$('#ttl').textContent=db.madrasa}}
+  catch(e){}applyQ();if(view=='menu'||view=='att')render();flush()}
+
+async function doLogin(){
+  const msr=val('msr');if(!msr)return toast('MSR നമ്പർ നൽകുക');
+  const b=$('#lgBtn');b.disabled=true;b.textContent='പരിശോധിക്കുന്നു…';
+  try{const t=await api('tCheck',{msr});
+    if(!t){b.disabled=false;b.textContent='പ്രവേശിക്കുക';return toast('ഈ MSR നമ്പർ കണ്ടെത്താനായില്ല')}
+    me={id:t.id,name:t.name,msr};localStorage.setItem(LS.me,JSON.stringify(me));
+    applyQ();view='menu';render();
+  }catch(e){b.disabled=false;b.textContent='പ്രവേശിക്കുക';toast('നെറ്റ് പ്രശ്നം: '+e.message)}
+}
+
+function logout(){if(!confirm('ലോഗൗട്ട് ചെയ്യണോ?'))return;localStorage.removeItem(LS.me);me=null;view='login';render()}
+
+function render(){
+  document.body.classList.toggle('nobar',view=='login'||view=='menu');
+  $('#ttl').innerHTML=`${esc(db.madrasa||'അധ്യാപകർ – ഹാജർ')}${me?`<button class="lg" onclick="logout()">🔒</button>`:''}`;
+  if(view=='login')return renderLogin();
+  if(view=='menu')return renderMenu();
+  if(view=='att')return renderAtt();
+}
+
+function renderLogin(){
+  $('#bar').style.display='none';
+  $('#app').innerHTML=`<div class="card">
+    <b>🔐 അധ്യാപക പ്രവേശനം</b>
+    <p class="mu">നിങ്ങളുടെ MSR നമ്പർ നൽകുക</p>
+    <label>MSR നമ്പർ<input id="msr" type="text" inputmode="numeric" autocomplete="off" autofocus></label>
+    <p><button class="pri" id="lgBtn" onclick="doLogin()" style="width:100%;margin-top:12px">പ്രവേശിക്കുക</button></p>
+  </div>`;
+  setTimeout(()=>{const el=$('#msr');if(el){el.focus();el.onkeydown=e=>{if(e.key=='Enter')doLogin()}}},50);
+}
+
+function renderMenu(){
+  $('#bar').style.display='none';
+  const my=db.classes.filter(c=>c.teacher==me.id);
+  const other=db.classes.filter(c=>c.teacher!=me.id);
+  const card=c=>{
+    const a=db.att[c.id+'|'+today],p=pending(c.id);
+    let st='ഇന്ന് ബാക്കി',stc='pend';
+    if(a){st=a.holiday?'അവധി':'✓ കഴിഞ്ഞു';stc='done'}
+    else if(p.length){st=p.length+' ദിവസം ബാക്കി';stc='pend'}
+    return `<div class="cc${c.teacher==me.id?' mine':''}" onclick="openC('${c.id}')">
+      <div style="flex:1"><div class="nm">${esc(c.name)}</div><div class="sb">സെക്ഷൻ ${c.sess} · ${stuIn(c.id).length} കുട്ടികൾ</div></div>
+      <div class="st ${stc}">${st}</div></div>`;
+  };
+  $('#app').innerHTML=`
+    <p><span class="chip">👳 ${esc(me.name)}</span></p>
+    ${my.length?`<h2>എന്റെ ക്ലാസുകൾ</h2>${my.map(card).join('')}`:''}
+    ${other.length?`<h2>${my.length?'മറ്റ് ക്ലാസുകൾ':'ക്ലാസുകൾ'}</h2>${other.map(card).join('')}`:''}
+    ${!my.length&&!other.length?'<p class="mu">ക്ലാസുകളില്ല.</p>':''}`;
+}
+
+function openC(id){
+  sel.cls=id;sel.date=today;absent=new Set();sel.subFor=null;sel.reason=null;
+  const c=cls(id);
+  if(c.teacher&&c.teacher!=me.id){renderLeave(id);return}
+  view='att';render();
+}
+
+function renderLeave(id){
+  $('#bar').style.display='none';
+  const c=cls(id),orig=db.teachers?.find(t=>t.id==c.teacher);
+  $('#app').innerHTML=`<p><button class="sm" onclick="view='menu';render()">‹ തിരികെ</button></p>
+    <h2>${esc(c.name)}</h2>
+    <div class="card">
+      <div class="leave-box">
+        <div class="t">⚠ ഈ ക്ലാസിലെ ടീച്ചർ: ${esc(orig?.name||'-')}</div>
+        <p class="mu" style="margin:4px 0 10px">നിങ്ങൾ പകരം ഹാജർ എടുക്കുകയാണ്. അവർ ഇല്ലാത്തതിൻ്റെ കാരണം നൽകുക:</p>
+        <label>ലീവ് കാരണം
+          <select id="lr">
+            <option value="CL">CL – ക്യാഷ് ലീവ്</option>
+            <option value="ML">ML – മെഡിക്കൽ ലീവ്</option>
+            <option value="SL">SL – സ്പെഷ്യൽ ലീവ്</option>
+            <option value="OD">OD – ഓൺ ഡ്യൂട്ടി</option>
+            <option value="L">L – ലീവ്</option>
+            <option value="HD">HD – ഹാഫ് ഡേ</option>
+            <option value="OT">മറ്റ്</option>
+          </select>
+        </label>
+        <p><button class="pri" onclick="startSub('${id}')" style="width:100%;margin-top:12px">തുടരുക</button></p>
+      </div>
+    </div>`;
+}
+
+function startSub(id){sel.subFor=cls(id).teacher;sel.reason=val('lr');view='att';render()}
+
+function renderAtt(){
+  const c=cls(sel.cls),p=pending(c.id);
+  if(p.length){sel.date=p[0]}
+  const date=sel.date;
+  const bar=$('#bar');
+  if(new Date(date+'T00:00').getDay()==0&&!p.length){
+    $('#app').innerHTML=`<p><button class="sm" onclick="view='menu';render()">‹ തിരികെ</button></p><h2>${esc(c.name)}</h2><p class="mu">ഞായർ അവധിയാണ്.</p>`;
+    bar.style.display='none';return;
+  }
+  const done=db.att[c.id+'|'+date];
+  if(done&&!absent.size){
+    if(done.holiday){
+      $('#app').innerHTML=`<p><button class="sm" onclick="view='menu';render()">‹ തിരികെ</button></p><h2>${esc(c.name)}</h2><p class="mu">അവധി: ${esc(done.holiday)}</p>`;
+      bar.style.display='none';return;
+    }
+    absent=new Set(done.absent||[]);
+  }
+  const st=stuIn(c.id),n=st.length,a=absent.size;
+  let h=`<p><button class="sm" onclick="cancelAtt()">‹ തിരികെ</button></p>
+    <h2>${esc(c.name)} <span class="mu" style="font-size:13px">· ${n} കുട്ടികൾ</span></h2>
+    <p><span class="chip">👳 ${esc(me.name)}</span> ${sel.reason?`<span class="chip leave">📋 ${esc(sel.reason)}</span>`:''}</p>`;
+  if(p.length>0&&p[0]==date){
+    h+=`<div class="card" style="border-color:var(--am)"><b class="warn">${D(date)} ലെ ഹാജർ ബാക്കിയാണ്</b>
+      <p class="mu">ഇത് പൂർത്തിയാക്കിയാലേ അടുത്ത ദിവസം തുറക്കൂ.</p>
+      <label>അവധി കാരണം (ഉണ്ടെങ്കിൽ മാത്രം)<input id="hol" type="text"></label>
+      <button class="sm" onclick="holiday('${c.id}','${date}')" style="margin-top:8px">അവധിയായി രേഖപ്പെടുത്തുക</button></div>`;
+  }else{
+    h+=`<label>തീയതി<input id="adate" type="date" value="${date}"></label>`;
+  }
+  if(done)h+=`<p class="warn">⚠ ഈ ദിവസത്തെ ഹാജർ മുമ്പ് സമർപ്പിച്ചതാണ്. വീണ്ടും സമർപ്പിച്ചാൽ പുതുക്കും.</p>`;
+  h+=`<p class="mu">ഹാജരുള്ളവരെ × ആയി കാണിക്കുന്നു. വരാത്തവരെ മാത്രം ടാപ്പ് ചെയ്യുക.</p>`;
+  h+=`<div class="card" style="padding:0">${st.map(s=>`<div class="ai${absent.has(s.no)?' ab':''}" data-no="${s.no}" onclick="tg(${s.no})"><span class="num">${s.no}</span><span class="nm">${esc(s.name)}</span><span class="st">${absent.has(s.no)?'A':'×'}</span></div>`).join('')||'<p class="mu" style="padding:16px">ക്ലാസിൽ കുട്ടികളില്ല.</p>'}</div>`;
+  $('#app').innerHTML=h;
+  bar.style.display='flex';
+  bar.innerHTML=st.length?`<div class="info">ഹാജർ: <b>${n-a}</b> / ${n}</div><button class="pri" id="subBtn" onclick="submitAtt('${c.id}','${date}')">സമർപ്പിക്കുക</button>`:'';
+  setTimeout(()=>{const el=$('#adate');if(el)el.onchange=()=>{sel.date=el.value;absent=new Set();render()}},0);
+}
+
+function tg(n){
+  absent.has(n)?absent.delete(n):absent.add(n);
+  const row=document.querySelector(`.ai[data-no="${n}"]`);
+  if(row){row.classList.toggle('ab',absent.has(n));const b=row.querySelector('.st');if(b)b.textContent=absent.has(n)?'A':'×'}
+  const total=stuIn(sel.cls).length;
+  const info=$('#bar .info');if(info)info.innerHTML=`ഹാജർ: <b>${total-absent.size}</b> / ${total}`;
+}
+
+function cancelAtt(){
+  if(absent.size&&!confirm('മാറ്റങ്ങൾ സേവ് ചെയ്യാതെ പുറത്തു പോകണോ?'))return;
+  view='menu';absent=new Set();sel.subFor=null;sel.reason=null;render();
+}
+
+function submitAtt(c,d){
+  const n=stuIn(c).length,a=absent.size;
+  if(!confirm(`ഹാജർ സമർപ്പിക്കണോ?\n\nഹാജർ: ${n-a} / ${n}${sel.reason?`\nലീവ്: ${sel.reason}`:''}`))return;
+  const rec={kind:'att',cls:c,date:d,absent:[...absent],msr:me.msr,by:me.id,at:new Date().toISOString()};
+  if(sel.subFor){rec.subFor=sel.subFor;rec.reason=sel.reason}
+  enqueue(rec);
+  const r={absent:[...absent],by:me.id};
+  if(sel.subFor){r.subFor=sel.subFor;r.reason=sel.reason}
+  db.att[c+'|'+d]=r;
+  localStorage.setItem(LS.t,JSON.stringify(db));
+  absent=new Set();sel.subFor=null;sel.reason=null;view='menu';render();
+  toast('✓ സമർപ്പിച്ചു'+(getQ().length?' (ഓഫ്ലൈൻ ക്യൂവിൽ)':''));
+  flush();
+}
+
+function holiday(c,d){
+  const r=val('hol')||prompt('അവധി കാരണം:');
+  if(!r)return toast('കാരണം നൽകുക');
+  const rec={kind:'hol',cls:c,date:d,holiday:r,msr:me.msr,by:me.id,at:new Date().toISOString()};
+  if(sel.subFor){rec.subFor=sel.subFor;rec.reason=sel.reason}
+  enqueue(rec);
+  db.att[c+'|'+d]={holiday:r,by:me.id};localStorage.setItem(LS.t,JSON.stringify(db));
+  view='menu';sel.subFor=null;sel.reason=null;render();
+  toast('✓ അവധി രേഖപ്പെടുത്തി');flush();
+}
+
+(async()=>{
+  try{db=JSON.parse(localStorage.getItem(LS.t))||db}catch(e){}
+  if(db.madrasa)$('#ttl').textContent=db.madrasa;
+  badge();
+  try{me=JSON.parse(localStorage.getItem(LS.me)||'null')}catch(e){}
+  if(me){applyQ();view='menu'}
+  render();
+  await sync();
+})();
+addEventListener('online',()=>{flush();toast('🌐 നെറ്റ് തിരികെ വന്നു')});
+</script></body></html>
